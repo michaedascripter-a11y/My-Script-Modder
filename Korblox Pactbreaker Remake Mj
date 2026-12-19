@@ -6300,7 +6300,7 @@ local hatSyncs = {
         -- Offset is in the sword grip's local space. The grip's long axis is local Y:
         --   change the Y value to slide the hat up/down the sword (grip is ~1.7 studs long),
         --   change X/Z to move it sideways, and the Angles to rotate it.
-        offset = CFrame.new(0, -3, 0) * CFrame.Angles(math.rad(85), math.rad(90), math.rad(0)), -- same weld as the original purple sword
+        offset = CFrame.new(0.25, -3.25, 0.25) * CFrame.Angles(math.rad(85), math.rad(90), math.rad(300)),
         auto = true,
     },
 }
@@ -6380,84 +6380,6 @@ task.spawn(function()
     end
 
     print("[MJ] TrueHandle found, syncing hats")
-
-    -- aligner panel for the -gh sword: tap buttons until it matches, then PRINT and send me the console line
-    pcall(function()
-        local swordCfg
-        for _, c in ipairs(hatSyncs) do if c.auto then swordCfg = c end end
-        if not swordCfg then return end
-        local t = {x = 0, y = -3, z = 0, rx = 85, ry = 90, rz = 0}
-        local stepPos, stepRot = 0.25, 15
-        local function apply()
-            swordCfg.offset = CFrame.new(t.x, t.y, t.z)
-                * CFrame.Angles(math.rad(t.rx), math.rad(t.ry), math.rad(t.rz))
-        end
-        apply()
-
-        local parent = (gethui and gethui()) or game:GetService("CoreGui")
-        local gui = Instance.new("ScreenGui")
-        gui.Name = "MJHatAligner"
-        gui.ResetOnSpawn = false
-        gui.Parent = parent
-
-        local frame = Instance.new("Frame", gui)
-        frame.Size = UDim2.new(0, 230, 0, 250)
-        frame.Position = UDim2.new(0, 10, 0.3, 0)
-        frame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-        frame.BackgroundTransparency = 0.15
-        frame.Active = true
-        frame.Draggable = true
-
-        local label = Instance.new("TextLabel", frame)
-        label.Size = UDim2.new(1, 0, 0, 36)
-        label.BackgroundTransparency = 1
-        label.TextColor3 = Color3.new(1, 1, 1)
-        label.TextScaled = true
-        label.Font = Enum.Font.Code
-        local function refresh()
-            label.Text = string.format("pos %.2f %.2f %.2f\nrot %d %d %d", t.x, t.y, t.z, t.rx, t.ry, t.rz)
-        end
-        refresh()
-
-        local function btn(text, col, row, fn)
-            local b = Instance.new("TextButton", frame)
-            b.Size = UDim2.new(0, 34, 0, 30)
-            b.Position = UDim2.new(0, 8 + (col - 1) * 36, 0, 40 + (row - 1) * 34)
-            b.Text = text
-            b.TextScaled = true
-            b.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
-            b.TextColor3 = Color3.new(1, 1, 1)
-            b.MouseButton1Click:Connect(function() fn() apply() refresh() end)
-        end
-        for i, a in ipairs({{"x", "X"}, {"y", "Y"}, {"z", "Z"}}) do
-            local k = a[1]
-            btn(a[2] .. "-", 1, i, function() t[k] = t[k] - stepPos end)
-            btn(a[2] .. "+", 2, i, function() t[k] = t[k] + stepPos end)
-        end
-        for i, a in ipairs({{"rx", "RX"}, {"ry", "RY"}, {"rz", "RZ"}}) do
-            local k = a[1]
-            btn(a[2] .. "-", 4, i, function() t[k] = (t[k] - stepRot) % 360 end)
-            btn(a[2] .. "+", 5, i, function() t[k] = (t[k] + stepRot) % 360 end)
-        end
-        local function wide(text, row, fn)
-            local b = Instance.new("TextButton", frame)
-            b.Size = UDim2.new(1, -16, 0, 30)
-            b.Position = UDim2.new(0, 8, 0, 40 + (row - 1) * 34)
-            b.Text = text
-            b.TextScaled = true
-            b.BackgroundColor3 = Color3.fromRGB(40, 90, 60)
-            b.TextColor3 = Color3.new(1, 1, 1)
-            b.MouseButton1Click:Connect(fn)
-        end
-        wide("Step: fine / coarse", 4, function()
-            if stepPos == 0.25 then stepPos, stepRot = 0.05, 5 else stepPos, stepRot = 0.25, 15 end
-        end)
-        wide("PRINT offset", 5, function()
-            print(string.format("[MJ] offset = CFrame.new(%.2f, %.2f, %.2f) * CFrame.Angles(math.rad(%d), math.rad(%d), math.rad(%d))",
-                t.x, t.y, t.z, t.rx, t.ry, t.rz))
-        end)
-        wide("Close panel", 6, function() gui:Destroy() end)
-    end)
 
     _rs.Heartbeat:Connect(function()
         if trueHandle and trueHandle.Parent then
